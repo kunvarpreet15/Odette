@@ -79,7 +79,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     private fun loadSkipForwardSeconds(): Int {
-        return prefs.getInt(KEY_SKIP_FORWARD, 10)
+        return prefs.getInt(KEY_SKIP_FORWARD, 5)
     }
 
     fun setSkipBackwardSeconds(seconds: Int) {
@@ -88,7 +88,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     private fun loadSkipBackwardSeconds(): Int {
-        return prefs.getInt(KEY_SKIP_BACKWARD, 10)
+        return prefs.getInt(KEY_SKIP_BACKWARD, 5)
     }
 
     fun savePlaybackState(

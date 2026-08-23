@@ -137,16 +137,6 @@ fun PlaylistsScreen(
             )
         }
 
-        item {
-            PlaylistCard(
-                title = "All Tracks",
-                subtitle = "${songs.size} songs",
-                icon = Icons.Rounded.MusicNote,
-                iconTint = MaterialTheme.colorScheme.primary,
-                onClick = { if (songs.isNotEmpty()) onPlayAll(songs) }
-            )
-        }
-
         // User Playlists Section Header
         if (playlists.isNotEmpty()) {
             item {

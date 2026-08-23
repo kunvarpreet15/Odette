@@ -77,8 +77,8 @@ import com.kunvarpreet.odette.ui.components.SongArtwork
 fun FullPlayerSheet(
     playerState: PlayerState,
     isFavorite: Boolean,
-    skipForwardSeconds: Int = 10,
-    skipBackwardSeconds: Int = 10,
+    skipForwardSeconds: Int = 5,
+    skipBackwardSeconds: Int = 5,
     onDismiss: () -> Unit,
     onPlayPauseClicked: () -> Unit,
     onNextClicked: () -> Unit,

@@ -1,7 +1,6 @@
 package com.kunvarpreet.odette.ui.settings
 
 import android.os.Build
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
@@ -28,21 +26,22 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kunvarpreet.odette.data.repository.AppThemeMode
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     songCount: Int,
@@ -50,12 +49,8 @@ fun SettingsScreen(
     artistCount: Int,
     themeMode: AppThemeMode,
     dynamicColor: Boolean,
-    skipForwardSeconds: Int,
-    skipBackwardSeconds: Int,
     onThemeModeChanged: (AppThemeMode) -> Unit,
     onDynamicColorChanged: (Boolean) -> Unit,
-    onSkipForwardChanged: (Int) -> Unit,
-    onSkipBackwardChanged: (Int) -> Unit,
     onRescanLibrary: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -71,11 +66,6 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = "Appearance, playback intervals & library details",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -112,25 +102,41 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        ThemeOptionRow(
-                            title = "System Default",
-                            icon = Icons.Rounded.SettingsBrightness,
-                            selected = themeMode == AppThemeMode.SYSTEM,
-                            onClick = { onThemeModeChanged(AppThemeMode.SYSTEM) }
-                        )
-                        ThemeOptionRow(
-                            title = "Light Theme",
-                            icon = Icons.Rounded.LightMode,
-                            selected = themeMode == AppThemeMode.LIGHT,
-                            onClick = { onThemeModeChanged(AppThemeMode.LIGHT) }
-                        )
-                        ThemeOptionRow(
-                            title = "Dark Theme",
-                            icon = Icons.Rounded.DarkMode,
-                            selected = themeMode == AppThemeMode.DARK,
-                            onClick = { onThemeModeChanged(AppThemeMode.DARK) }
-                        )
+                    val themeOptions = listOf(
+                        Triple(AppThemeMode.SYSTEM, "System", Icons.Rounded.SettingsBrightness),
+                        Triple(AppThemeMode.LIGHT, "Light", Icons.Rounded.LightMode),
+                        Triple(AppThemeMode.DARK, "Dark", Icons.Rounded.DarkMode)
+                    )
+
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        themeOptions.forEachIndexed { index, (mode, label, icon) ->
+                            val isSelected = themeMode == mode
+                            SegmentedButton(
+                                selected = isSelected,
+                                onClick = { onThemeModeChanged(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = themeOptions.size
+                                ),
+                                icon = {
+                                    SegmentedButtonDefaults.Icon(active = isSelected) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize)
+                                        )
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        maxLines = 1
+                                    )
+                                }
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -157,83 +163,6 @@ fun SettingsScreen(
                             Switch(
                                 checked = dynamicColor,
                                 onCheckedChange = onDynamicColorChanged
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Playback Preferences Card
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Rounded.FastForward,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Playback Seeking",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Skip Forward Duration
-                    Text(
-                        text = "Skip Forward Interval",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        listOf(5, 10, 15, 30).forEach { seconds ->
-                            FilterChip(
-                                selected = skipForwardSeconds == seconds,
-                                onClick = { onSkipForwardChanged(seconds) },
-                                label = { Text("+${seconds}s") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Skip Backward Duration
-                    Text(
-                        text = "Skip Backward Interval",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        listOf(5, 10, 15, 30).forEach { seconds ->
-                            FilterChip(
-                                selected = skipBackwardSeconds == seconds,
-                                onClick = { onSkipBackwardChanged(seconds) },
-                                label = { Text("-${seconds}s") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
                             )
                         }
                     }
@@ -354,40 +283,5 @@ fun SettingsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ThemeOptionRow(
-    title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(
-            selected = selected,
-            onClick = onClick
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-        )
     }
 }

@@ -205,8 +205,6 @@ fun NavGraph(
         composable(Screen.Settings.route) {
             val themeMode by viewModel.themeMode.collectAsState()
             val dynamicColor by viewModel.dynamicColor.collectAsState()
-            val skipForwardSeconds by viewModel.skipForwardSeconds.collectAsState()
-            val skipBackwardSeconds by viewModel.skipBackwardSeconds.collectAsState()
 
             SettingsScreen(
                 songCount = songs.size,
@@ -214,12 +212,8 @@ fun NavGraph(
                 artistCount = artists.size,
                 themeMode = themeMode,
                 dynamicColor = dynamicColor,
-                skipForwardSeconds = skipForwardSeconds,
-                skipBackwardSeconds = skipBackwardSeconds,
                 onThemeModeChanged = { viewModel.onThemeModeChanged(it) },
                 onDynamicColorChanged = { viewModel.onDynamicColorChanged(it) },
-                onSkipForwardChanged = { viewModel.onSkipForwardChanged(it) },
-                onSkipBackwardChanged = { viewModel.onSkipBackwardChanged(it) },
                 onRescanLibrary = { viewModel.refreshLibrary() }
             )
         }
