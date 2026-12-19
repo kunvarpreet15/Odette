@@ -49,7 +49,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -93,7 +95,10 @@ fun FullPlayerSheet(
     onQueueItemClicked: (Int) -> Unit
 ) {
     val currentSong = playerState.currentSong ?: return
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     var showQueue by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
@@ -284,9 +289,12 @@ private fun PlayerMainView(
         val progress = if (isDragging) dragProgress
         else (playerState.currentPositionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
 
+        val sliderState = rememberSliderState()
+        sliderState.value = progress
+
         Column(modifier = Modifier.fillMaxWidth()) {
             Slider(
-                value = progress,
+                state = sliderState,
                 onValueChange = {
                     isDragging = true
                     dragProgress = it
